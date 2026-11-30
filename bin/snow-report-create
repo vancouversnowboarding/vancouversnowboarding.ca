@@ -20,6 +20,8 @@ STYLE_CAPSULE = <<~TEXT.freeze
   Keep overnight snowfall, 24-hour snowfall, and base depth attached to their supplied values.
   If the report area opened today, do not compare busyness with an opening day; use only a stated non-comparative crowd description or omit it.
   Do not turn an unclear comparison into a categorical statement.
+  Never discuss image availability or the writing/review process. If no body candidates are listed, omit body images and write the report normally.
+  Output only the requested report body; do not evaluate or explain a draft.
   Do not invent weather, visibility, hut, or food details.
   Paragraph 1 may cover weather and visibility if provided.
   Paragraph 2 should cover snow quality, busyness, and race-event impacts if provided.
