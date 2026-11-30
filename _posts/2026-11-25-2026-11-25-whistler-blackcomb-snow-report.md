@@ -4,7 +4,7 @@ title: 2026-11-25 Whistler Blackcomb snow report
 date: "2026-11-25T14:10:00-07:00"
 tag: Whistler Blackcomb
 image: assets/images/2026-11-25-feature.jpg
-featured: true
+featured: false
 ---
 
 Whistler side opened today after 27 cm of overnight snow. The 24-hour total was 40 cm, with a 91 cm base.
