@@ -15,6 +15,7 @@ STYLE_CAPSULE = <<~TEXT.freeze
   Keep it concise: exactly 2 short prose paragraphs.
   Use only facts that are explicitly supported by the provided summary or image labels.
   If a fact is not provided, leave it unsaid.
+  Preserve every report-relevant fact from the summary, including snowfall amounts, terrain boundaries, and crowd or visibility details.
   Keep groomed and off-piste assessments separate, and preserve which conditions apply to each terrain type.
   Do not generalize one terrain's condition to the whole mountain.
   Keep overnight snowfall, 24-hour snowfall, and base depth attached to their supplied values.
@@ -374,13 +375,19 @@ def validate_snow_metrics!(body:, summary:)
 
     "#{metric}=#{value} cm"
   end
+  missing = summary_metrics.filter_map do |metric, value|
+    next if body_metrics[metric] == value
+
+    "missing #{metric}=#{value} cm"
+  end
+  unsupported.concat(missing)
   summary_values = summary.to_s.scan(/\b(\d+(?:\.\d+)?)\s*cm\b/i).flatten.uniq
   body_values = body.to_s.scan(/\b(\d+(?:\.\d+)?)\s*cm\b/i).flatten.uniq
   unsupported_values = body_values - summary_values
   unsupported.concat(unsupported_values.map { |value| "unmatched=#{value} cm" })
   return if unsupported.empty?
 
-  raise "snow-report create: body changes or invents snow measurement(s): #{unsupported.join(', ')}"
+  raise "snow-report create: body changes, invents, or omits snow measurement(s): #{unsupported.join(', ')}"
 end
 
 def terrain_condition_assessments(text)
@@ -479,6 +486,7 @@ def review_prompt(reference_excerpt:, draft_body:, date:, summary:, rating:, sta
     If it is good, reply with JSON: {"verdict":"pass","body":""}.
     If it needs changes, reply with JSON: {"verdict":"fix","body":"..."}.
     Reject any unsupported factual detail that is not explicitly supported by the summary or image labels.
+    Reject drafts that omit report-relevant details explicitly provided in the summary, including snowfall amounts and distinct terrain conditions.
     Reject any draft that repeats the report's own date in prose.
     If body candidate images exist, include at least 1 in the body.
     Never use the feature image inside the body.

@@ -7,7 +7,7 @@ image: assets/images/2026-11-30-feature.jpg
 featured: true
 ---
 
-The top was foggy, though conditions were mostly fine.
+There were 4 cm of overnight snow. The top was foggy, though conditions were mostly fine.
 
 Snow was great for carving from the top to Lower Ego Bowl. Below Lower Ego Bowl, it was harder and bumpy, but not icy. The chairs were empty, and it was a good day.
 
