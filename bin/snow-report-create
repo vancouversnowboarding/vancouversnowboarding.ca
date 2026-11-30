@@ -15,6 +15,11 @@ STYLE_CAPSULE = <<~TEXT.freeze
   Keep it concise: exactly 2 short prose paragraphs.
   Use only facts that are explicitly supported by the provided summary or image labels.
   If a fact is not provided, leave it unsaid.
+  Keep groomed and off-piste assessments separate, and preserve which conditions apply to each terrain type.
+  Do not generalize one terrain's condition to the whole mountain.
+  Keep overnight snowfall, 24-hour snowfall, and base depth attached to their supplied values.
+  If the report area opened today, do not compare busyness with an opening day; use only a stated non-comparative crowd description or omit it.
+  Do not turn an unclear comparison into a categorical statement.
   Do not invent weather, visibility, hut, or food details.
   Paragraph 1 may cover weather and visibility if provided.
   Paragraph 2 should cover snow quality, busyness, and race-event impacts if provided.
@@ -206,6 +211,20 @@ FACT_CATEGORIES = {
   }
 }.freeze
 
+TERRAIN_SCOPE_PATTERNS = {
+  groomed: /\b(?:groomed(?: runs?)?|groomers?)\b/i,
+  off_piste: /\boff[- ]piste\b/i
+}.freeze
+POSITIVE_CONDITION_PATTERN = /\b(?:good|great|excellent|amazing|best)\b/i
+NEGATIVE_CONDITION_PATTERN = /\b(?:bad|poor|worst|awful|terrible)\b/i
+GENERAL_CONDITION_ASSESSMENT_PATTERN = /\b(?:overall|conditions?|snow|terrain|mountain|day)\b.{0,30}\b(?:good|great|excellent|amazing|best|bad|poor|worst|awful|terrible)\b|\b(?:good|great|excellent|amazing|best|bad|poor|worst|awful|terrible)\b.{0,30}\b(?:overall|conditions?|snow|terrain|mountain|day)\b/i
+OPENING_DAY_COMPARISON_PATTERN = /\b(?:not\s+as\s+busy\s+as|(?:less|more)\s+busy\s+than|(?:busier|quieter)\s+than|(?:less|more)\s+crowded\s+than)\s+(?:an?\s+)?opening day\b/i
+SNOW_METRIC_PATTERNS = {
+  overnight: /\b(?:(\d+(?:\.\d+)?)\s*cm(?:\s+of)?\s+(?:new\s+)?overnight(?:\s+snow)?|overnight(?:\s+snow)?\D{0,16}(\d+(?:\.\d+)?)\s*cm)\b/i,
+  twenty_four_hour: /\b(?:(\d+(?:\.\d+)?)\s*cm\D{0,12}24[- ]?(?:hours?|h)|24[- ]?(?:hours?|h)\D{0,16}(\d+(?:\.\d+)?)\s*cm)\b/i,
+  base: /\bbase(?:\s+(?:depth|snow))?\D{0,12}(\d+(?:\.\d+)?)\s*cm\b|\b(\d+(?:\.\d+)?)\s*cm\D{0,12}\bbase\b/i
+}.freeze
+
 def normalize_markdown_image_target(target)
   path = target.to_s.strip
   path = path.sub(/\A<([^>]+)>\z/, '\1')
@@ -328,9 +347,92 @@ def validate_body_facts!(body:, summary:)
     unsupported << "#{category}=#{extra_values.join(',')}" unless extra_values.empty?
   end
 
+  validate_snow_metrics!(body: body, summary: summary)
+  validate_terrain_condition_assessments!(body: body, summary: summary)
+  validate_general_condition_assessments!(body: body, summary: summary)
+  validate_opening_day_comparisons!(body: body, summary: summary)
+
   return if unsupported.empty?
 
   raise "snow-report create: body includes unsupported factual detail(s): #{unsupported.join('; ')}"
+end
+
+def extract_snow_metrics(text)
+  SNOW_METRIC_PATTERNS.each_with_object({}) do |(metric, pattern), metrics|
+    match = text.to_s.match(pattern)
+    metrics[metric] = match[1] || match[2] if match
+  end
+end
+
+def validate_snow_metrics!(body:, summary:)
+  summary_metrics = extract_snow_metrics(summary)
+  body_metrics = extract_snow_metrics(body)
+  unsupported = body_metrics.filter_map do |metric, value|
+    next if summary_metrics[metric] == value
+
+    "#{metric}=#{value} cm"
+  end
+  summary_values = summary.to_s.scan(/\b(\d+(?:\.\d+)?)\s*cm\b/i).flatten.uniq
+  body_values = body.to_s.scan(/\b(\d+(?:\.\d+)?)\s*cm\b/i).flatten.uniq
+  unsupported_values = body_values - summary_values
+  unsupported.concat(unsupported_values.map { |value| "unmatched=#{value} cm" })
+  return if unsupported.empty?
+
+  raise "snow-report create: body changes or invents snow measurement(s): #{unsupported.join(', ')}"
+end
+
+def terrain_condition_assessments(text)
+  assessments = Hash.new { |hash, terrain| hash[terrain] = [] }
+  clauses = text.to_s.split(/[.,;:!?\n]|\b(?:and|but|while|whereas|although)\b/i)
+
+  clauses.each do |clause|
+    terrains = TERRAIN_SCOPE_PATTERNS.filter_map { |terrain, pattern| terrain if clause.match?(pattern) }
+    next unless terrains.one?
+
+    positive = clause.match?(POSITIVE_CONDITION_PATTERN)
+    negative = clause.match?(NEGATIVE_CONDITION_PATTERN)
+    next if positive == negative
+
+    assessments[terrains.first] << (positive ? :positive : :negative)
+  end
+
+  assessments.transform_values(&:uniq)
+end
+
+def validate_terrain_condition_assessments!(body:, summary:)
+  expected = terrain_condition_assessments(summary)
+  actual = terrain_condition_assessments(body)
+  terrains = (expected.keys + actual.keys).uniq
+  mismatches = terrains.filter_map do |terrain|
+    expected_assessments = expected[terrain] || []
+    actual_assessments = actual[terrain] || []
+    next if expected_assessments == actual_assessments
+
+    "#{terrain}=#{expected_assessments.join('/')} (body: #{actual_assessments.join('/')})"
+  end
+  return if mismatches.empty?
+
+  raise "snow-report create: body changes terrain-specific condition assessment(s): #{mismatches.join(', ')}"
+end
+
+def validate_general_condition_assessments!(body:, summary:)
+  return if terrain_condition_assessments(summary).empty?
+
+  general_assessments = body.to_s.split(/[.,;:!?\n]|\b(?:and|but|while|whereas|although)\b/i).any? do |clause|
+    next false if TERRAIN_SCOPE_PATTERNS.values.any? { |pattern| clause.match?(pattern) }
+
+    clause.match?(GENERAL_CONDITION_ASSESSMENT_PATTERN)
+  end
+  return unless general_assessments
+
+  raise 'snow-report create: body generalizes a terrain-specific condition assessment'
+end
+
+def validate_opening_day_comparisons!(body:, summary:)
+  report_is_opening_day = summary.match?(/\bopening day\b.*\btoday\b|\btoday\b.*\bopening day\b|\b(?:opens?|opened|opening)\b.{0,40}\btoday\b/i)
+  return unless report_is_opening_day && body.match?(OPENING_DAY_COMPARISON_PATTERN)
+
+  raise 'snow-report create: body compares opening-day busyness with an opening day when the report itself opened today'
 end
 
 def ruby_prompt(reference_excerpt:, date:, summary:, rating:, stars:, image_metadata: nil, feature_image: nil, body_candidates: nil)
