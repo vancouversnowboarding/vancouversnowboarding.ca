@@ -7,8 +7,8 @@ image: assets/images/2026-12-04-feature.jpg
 featured: true
 ---
 
-There was no overnight snow. A good mix of sun and cloud made for good conditions.
+There was no overnight snow, but the snow was good. The weather was a good mix of sun and cloud.
 
-Friday was busy but manageable, with chairlift waits under 2 minutes. Harmony 6 Express opened that day and was busier, as expected. Snow was good.
+Friday was busy but not too bad, with chairlift waits under 2 minutes. Harmony 6 Express was the exception, busy as expected after opening that day.
 
 Overall rate: 4/5 ★★★★☆
