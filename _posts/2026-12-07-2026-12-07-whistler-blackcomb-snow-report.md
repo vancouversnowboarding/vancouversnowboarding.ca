@@ -11,4 +11,6 @@ There was 2 cm of overnight snow. Some lifts opened late, but delays were limite
 
 The snow was hard, though edges could grip, and it became bumpy later.
 
+Photo credit: <https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/mountain-cams.aspx>
+
 Overall rate: 3/5 ★★★☆☆
