@@ -12,3 +12,5 @@ Whistler Blackcomb's morning report listed 7 cm of snowfall. The resort and road
 I found only 1 cm of powder on both groomed runs and off-piste. Chairlifts stopped very frequently for unclear reasons.
 
 Overall rate: 2/5 ★★☆☆☆
+
+Screenshot source: [Whistler Blackcomb snow and weather report](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx).
