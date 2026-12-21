@@ -4,7 +4,7 @@ title: 2026-12-17 Whistler Blackcomb snow report
 date: "2026-12-17T13:00:00-07:00"
 tag: Whistler Blackcomb
 image: assets/images/2026-12-17-feature.png
-featured: true
+featured: false
 ---
 
 Whistler Blackcomb's morning report listed 7 cm of snowfall. The resort and road were very busy, and it was not very windy across most of the mountain.
