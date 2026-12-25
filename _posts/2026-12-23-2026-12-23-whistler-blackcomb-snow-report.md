@@ -4,7 +4,7 @@ title: 2026-12-23 Whistler Blackcomb snow report
 date: "2026-12-23T14:10:00-07:00"
 tag: Whistler Blackcomb
 image: assets/images/2026-12-23-feature.jpg
-featured: true
+featured: false
 ---
 
 It was cold, with 1.5 cm of overnight snow. All lifts were open except Fitzsimmons, T-bar, Olympic, Magic, and Crystal.
