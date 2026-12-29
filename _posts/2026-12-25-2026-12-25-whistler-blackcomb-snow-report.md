@@ -4,7 +4,7 @@ title: 2026-12-25 Whistler Blackcomb snow report
 date: "2026-12-25T14:10:00-07:00"
 tag: Whistler Blackcomb
 image: assets/images/2026-12-25-feature.jpg
-featured: true
+featured: false
 ---
 
 Christmas morning was not very busy compared with other holidays and weekends.
