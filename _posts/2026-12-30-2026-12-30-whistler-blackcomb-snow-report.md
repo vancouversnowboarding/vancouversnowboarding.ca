@@ -4,7 +4,7 @@ title: 2026-12-30 Whistler Blackcomb snow report
 date: "2026-12-30T14:10:00-07:00"
 tag: Whistler Blackcomb
 image: assets/images/2026-12-30-feature.jpg
-featured: true
+featured: false
 ---
 
 Bluebird skies, dry powder and no wind, with a freezing level of 1,000 m. There was 15 cm of new snow.
